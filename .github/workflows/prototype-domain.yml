@@ -47,12 +47,14 @@ jobs:
           cache: npm
       - name: Install locked development dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Chromium for browser checks
-        run: npx playwright install --with-deps chromium
+      - name: Install browser engines for release checks
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: TypeScript, UI tests and static builds
         run: npm run verify:mvp
       - name: Critical browser and WCAG automated checks
         run: npm run test:browser
+      - name: Cross-engine critical flows against static release output
+        run: npm run test:browser:cross
       - name: Capture source-bound legacy UI screenshots
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/dachametr-vite.log" 2>&1 &

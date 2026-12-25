@@ -19,3 +19,7 @@
 - [ ] После согласия владельца подобрать существующий тариф обычного статического хостинга, проверить бюджет, права, поддерживаемые HTTPS/404/cache/headers/rollback. Staging закрыть доступом или noindex; не снимать production блокировку случайно. DNS и production deploy отдельно подтвердить; не покупать услугу без согласия.
 - [ ] HTTPS redirect и canonical, no soft 404, correct MIME/charset, compression, hashed assets cache, короткий cache HTML, CSP (сначала staging), Referrer-Policy и X-Content-Type-Options. Staging noindex; production remove block только с owner approval. Повторить smoke в actual deployed build, а не только localhost.
 - [ ] Подключить Яндекс Вебмастер и sitemap после approve. 14 дней индекс; 30 дней первые реальные clicks/visits и завершения (предлагаемый размер выборки 100 органических входов, 30% валидных результатов, 5+ полезных действий на 100 входов); отсутствие достаточной выборки = inconclusive. 60–90 дней/весенний сезон — решение о расширении. РСЯ после отдельной модерации/решения, не добавлять ради раннего RPM.
+
+## Cross-engine gate
+
+`npm run test:browser:cross` starts the local static `dist-release` server and validates all three calculators in Firefox and WebKit at 390/1440. In cloud audit Firefox could not initialize its profile and WebKit lacked GTK libraries; these are environment launch blockers, not evidence that the site passes or fails. The frozen full CI installs the official Playwright engine dependencies and runs this gate; do not mark it PASS until a real successful run.

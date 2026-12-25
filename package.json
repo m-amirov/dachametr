@@ -24,7 +24,8 @@
     "build:release": "vite build --mode mvp-release",
     "test:mvp-build": "node --test tests/mvp-build.test.mjs",
     "verify:mvp": "npm test && npm run check:mvp-pages && npm run build && npm run build:release && npm run test:mvp-build",
-    "capture:mvp-evidence": "node scripts/capture-mvp-evidence.mjs"
+    "capture:mvp-evidence": "node scripts/capture-mvp-evidence.mjs",
+    "test:browser:cross": "playwright test -c playwright.cross.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
