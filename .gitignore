@@ -13,3 +13,6 @@ test-results/
 .superpowers/
 artifacts/ui-evidence/pending-*
 artifacts/ui-evidence/6e0b173/
+
+dist-release/
+artifacts/mvp-evidence/

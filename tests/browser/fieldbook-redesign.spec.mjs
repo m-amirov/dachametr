@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Garden Atlas presents plot settings, horizontal zone navigation and visual editor', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await expect(page.locator('.site-overview [data-action="plot-field"][data-field="length"]')).toBeVisible();
   await expect(page.locator('.site-overview [data-action="plot-field"][data-field="width"]')).toBeVisible();
   await expect(page.getByTestId('empty-zone-sketch')).toBeVisible();
@@ -21,7 +21,7 @@ test('Garden Atlas presents plot settings, horizontal zone navigation and visual
 test('redesigned responsive shell does not overflow across working widths', async ({ page }) => {
   for (const width of [195, 320, 390, 768, 820, 821, 834, 900, 990, 1024, 1100, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     const metrics = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,
@@ -32,7 +32,7 @@ test('redesigned responsive shell does not overflow across working widths', asyn
 
 test('mobile zone editing remains accessible and invalid input blocks the BOM', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   const length = page.locator('.site-overview [data-action="plot-field"][data-field="length"]');
   await length.fill('1,');
   await expect(length).toHaveValue('1,');
@@ -48,7 +48,7 @@ test('mobile zone editing remains accessible and invalid input blocks the BOM', 
 
 test('Garden Atlas uses the visual-first workspace and full-width result, not three permanent panels', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await page.locator('[data-action="plot-field"][data-field="length"]').fill('20');
   await page.locator('[data-action="plot-field"][data-field="width"]').fill('30');
   await page.getByTestId('add-zone').click();
@@ -95,7 +95,7 @@ test('Garden Atlas uses the visual-first workspace and full-width result, not th
 
 test('Atlas scene uses actual orthogonal dimensions with a common projection scale and preserves the selected view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await page.locator('[data-action="plot-field"][data-field="length"]').fill('20');
   await page.locator('[data-action="plot-field"][data-field="width"]').fill('30');
   await page.getByTestId('add-zone').click();

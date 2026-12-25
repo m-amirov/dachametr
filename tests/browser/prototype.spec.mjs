@@ -33,7 +33,7 @@ function attachRuntimeErrors(page) {
 
 test('critical path calculates grouped materials and shows the zone breakdown', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
-  await page.goto('/');
+  await page.goto('/proekt/');
   await expect(page.getByRole('heading', { name: 'Дачаметр' })).toBeVisible();
 
   await field(page, 'plot-field', 'length').fill('20');
@@ -64,7 +64,7 @@ test('critical path calculates grouped materials and shows the zone breakdown', 
 
 test('comma editing is preserved and an invalid late zone blocks the full BOM', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
-  await page.goto('/');
+  await page.goto('/proekt/');
   const plotLength = field(page, 'plot-field', 'length');
   await plotLength.fill('1,');
   await expect(plotLength).toHaveValue('1,');
@@ -92,11 +92,11 @@ test('comma editing is preserved and an invalid late zone blocks the full BOM', 
 
 test('reload and back-forward navigation stay usable without promising persistence', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await page.reload();
   await expect(field(page, 'plot-field', 'length')).toHaveValue('');
-  await page.goto('/?navigation-probe=1');
+  await page.goto('/proekt/?navigation-probe=1');
   await page.goBack();
   await expect(page).toHaveTitle('Дачаметр — расчёт материалов участка');
   await page.goForward();
@@ -107,7 +107,7 @@ test('reload and back-forward navigation stay usable without promising persisten
 test('keyboard focus and responsive layout do not create horizontal overflow', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveAttribute('id', 'plot-width');
@@ -119,7 +119,7 @@ test('keyboard focus and responsive layout do not create horizontal overflow', a
 test('responsive result-nearby zones and per-layer editing keep values while toggling', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -151,7 +151,7 @@ test('result-nearby layout stays within the viewport at mobile tablet desktop an
   const errors = attachRuntimeErrors(page);
   for (const width of [195, 320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     const overflow = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,
@@ -171,7 +171,7 @@ test('result-nearby layout stays within the viewport at mobile tablet desktop an
 
 test('adding another layer collapses prior settings without changing domain values', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -192,7 +192,7 @@ test('adding another layer collapses prior settings without changing domain valu
 });
 
 test('open BOM details remain open while editing and after temporary invalid input', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -212,7 +212,7 @@ test('open BOM details remain open while editing and after temporary invalid inp
 test('workspace mobile zone selection and BOM tabs operate on one live calculation', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await expect(page.getByTestId('structure-panel')).toBeVisible();
   await expect(page.locator('[data-action="mobile-tab"][data-target="zones"]')).toHaveClass(/is-active/);
   await field(page, 'plot-field', 'length').fill('20');
@@ -240,7 +240,7 @@ test('workspace mobile zone selection and BOM tabs operate on one live calculati
 });
 
 test('linking existing material variant preserves selector focus after root rerender', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -255,7 +255,7 @@ test('linking existing material variant preserves selector focus after root rere
 });
 
 test('actual zone rectangles fit their own canvas and keep dimensions at all breakpoints', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -291,7 +291,7 @@ test('actual zone rectangles fit their own canvas and keep dimensions at all bre
 
 test('compact editor still exposes real layer and zone deletion on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -311,7 +311,7 @@ test('compact editor still exposes real layer and zone deletion on mobile', asyn
 
 test('mobile layer edit and delete actions do not overlap at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -336,7 +336,7 @@ test('mobile layer edit and delete actions do not overlap at 320px', async ({ pa
 
 test('mobile keyboard navigation retains focus after tab render and zone selection', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   const editorTab = page.locator('[data-action="mobile-tab"][data-target="editor"]');
   const zonesTab = page.locator('[data-action="mobile-tab"][data-target="zones"]');
   await editorTab.focus();
@@ -362,7 +362,7 @@ test('mobile keyboard navigation retains focus after tab render and zone selecti
 
 test('tablet jump to BOM reveals the hidden panel and focuses it, desktop anchor remains native', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   const jump = page.locator('.topbar .jump-result');
   await expect(jump).toHaveAttribute('href', '#result');
   await jump.focus();
@@ -371,7 +371,7 @@ test('tablet jump to BOM reveals the hidden panel and focuses it, desktop anchor
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator(':focus')).toHaveAttribute('id', 'result');
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await page.locator('.topbar .jump-result').click();
   await expect(page).toHaveURL(/#result$/);
   await expect(page.locator('#result')).toBeVisible();
@@ -381,7 +381,7 @@ test('three-pane workspace fits widths just above mobile breakpoint', async ({ p
   const errors = attachRuntimeErrors(page);
   for (const width of [821, 834, 900, 990, 1100]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('20');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -399,7 +399,7 @@ test('adding, deleting and resetting workspace items retains keyboard focus on a
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await page.getByTestId('add-zone').click();
     const zone = page.getByTestId('zone-card').first();
     const name = zone.locator('[data-action="zone-field"][data-field="name"]');
@@ -429,7 +429,7 @@ test('layer diagram control preserves keyboard focus through DOM replacement', a
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('20');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -457,7 +457,7 @@ test('reset drops old BOM expansion when newly created materials reuse the same 
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     const createMaterial = async () => {
       await field(page, 'plot-field', 'length').fill('20');
       await field(page, 'plot-field', 'width').fill('30');
@@ -487,7 +487,7 @@ test('IME input composition does not replace a live input until the composed tex
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await page.getByTestId('add-zone').click();
     const interim = await page.evaluate(() => {
       const input = document.querySelector('[data-action="zone-field"][data-field="name"]');
@@ -519,7 +519,7 @@ test('IME input composition does not replace a live input until the composed tex
 test('desktop to mobile breakpoint keeps the focused editor or BOM surface without replacing inputs', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 1024, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -553,7 +553,7 @@ test('desktop to mobile breakpoint keeps the focused editor or BOM surface witho
 test('mobile to desktop and tablet to phone resize relocates hidden navigation focus', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await page.getByTestId('add-zone').click();
   const editorTab = page.locator('[data-action="mobile-tab"][data-target="editor"]');
   await editorTab.focus();
@@ -577,7 +577,7 @@ test('mobile to desktop and tablet to phone resize relocates hidden navigation f
 
 test('empty editor tab does not leave focus on hidden mobile navigation after desktop resize', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   const tab = page.locator('[data-action="mobile-tab"][data-target="editor"]');
   await tab.focus();
   await page.keyboard.press('Enter');
@@ -592,7 +592,7 @@ test('reset requests confirmation for plot dimensions even without any zones', a
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('18');
     await field(page, 'plot-field', 'width').fill('25');
     await expect(page.getByTestId('zone-card')).toHaveCount(0);
@@ -627,7 +627,7 @@ test('blank material variant label exposes a visible inline error and accessible
   const errors = attachRuntimeErrors(page);
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('20');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -656,7 +656,7 @@ test('copying the exact purchase list works on mobile and desktop without extern
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4173' });
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('20');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -694,7 +694,7 @@ test('clipboard permission failure is announced without false success or navigat
     });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();
@@ -713,7 +713,7 @@ test('versioned fragment link restores complete zone/material calculation and av
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4173' });
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/?utm_test=private-value');
+    await page.goto('/proekt/?utm_test=private-value');
     await field(page, 'plot-field', 'length').fill('20,5');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -724,7 +724,7 @@ test('versioned fragment link restores complete zone/material calculation and av
     await page.locator('[data-action="share-calculation"]').click();
     await expect(page.getByTestId('share-link-status')).toContainText('Ссылка скопирована');
     const url = await page.evaluate(() => navigator.clipboard.readText());
-    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:4173\/#dm=1\./);
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:4173\/proekt\/#dm=1\./);
     expect(url).not.toContain('utm_test');
     expect(new URL(url).hash.length).toBeLessThanOrEqual(8192);
 
@@ -758,7 +758,7 @@ test('versioned fragment link restores complete zone/material calculation and av
 test('invalid, unsupported and markup-bearing shared links cannot silently poison the calculator', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await page.evaluate(() => { window.location.hash = 'dm=9.AAAA'; });
   await expect(page.getByTestId('share-load-notice')).toContainText('Версия ссылки не поддерживается');
@@ -774,7 +774,7 @@ test('invalid, unsupported and markup-bearing shared links cannot silently poiso
     z: [['zone-1', '<img src=x onerror=alert(1)>', '2', '4', [['layer-1', 'spec-1', '25', '0', '50', '']]]],
   };
   const fragment = '#dm=1.' + Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  await page.goto('/' + fragment);
+  await page.goto('/proekt/' + fragment);
   await expect(page.getByTestId('share-load-notice')).toContainText('восстановлен');
   await expect(page.getByTestId('selected-zone-name')).toHaveText('<img src=x onerror=alert(1)>');
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
@@ -786,7 +786,7 @@ test('CSV download yields Cyrillic UTF-8, exact quantities and usable filename a
   const errors = attachRuntimeErrors(page);
   for (const width of [320, 390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/proekt/');
     await field(page, 'plot-field', 'length').fill('20');
     await field(page, 'plot-field', 'width').fill('30');
     await page.getByTestId('add-zone').click();
@@ -830,7 +830,7 @@ test('CSV download yields Cyrillic UTF-8, exact quantities and usable filename a
 test('CSV download failure reports an error without fake success, navigation or draft loss', async ({ page }) => {
   const errors = attachRuntimeErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/proekt/');
   await field(page, 'plot-field', 'length').fill('20');
   await field(page, 'plot-field', 'width').fill('30');
   await page.getByTestId('add-zone').click();

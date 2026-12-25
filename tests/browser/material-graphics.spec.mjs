@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function populate(page) {
-  await page.goto('/');
+  await page.goto('/proekt/');
   await page.locator('[data-action="plot-field"][data-field="length"]').fill('20');
   await page.locator('[data-action="plot-field"][data-field="width"]').fill('30');
   await page.getByTestId('add-zone').click();

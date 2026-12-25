@@ -8,7 +8,7 @@ const baseURL = process.env.EVIDENCE_BASE_URL ?? 'http://127.0.0.1:4173';
 const evidenceDir = path.resolve(process.env.EVIDENCE_DIR ?? 'artifacts/ui-evidence/local');
 const widths = [320, 390, 768, 1024, 1440];
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-const sourceFiles = ['index.html', 'src/styles.css', 'src/ui/app.ts', 'src/ui/model.ts', 'src/ui/validation.ts', 'src/domain/plot.ts', 'src/domain/exact.ts', 'public/atlas/grass.webp', 'public/atlas/soil.webp', 'public/atlas/sand.webp', 'public/atlas/gravel.webp', 'public/atlas/context.webp', 'public/atlas/grass-detail.svg', 'public/atlas/soil-detail.svg', 'public/atlas/sand-detail.svg', 'public/atlas/gravel-detail.svg', 'public/atlas/garden-border.svg'];
+const sourceFiles = ['proekt/index.html', 'src/styles.css', 'src/ui/app.ts', 'src/ui/model.ts', 'src/ui/validation.ts', 'src/domain/plot.ts', 'src/domain/exact.ts', 'public/atlas/grass.webp', 'public/atlas/soil.webp', 'public/atlas/sand.webp', 'public/atlas/gravel.webp', 'public/atlas/context.webp', 'public/atlas/grass-detail.svg', 'public/atlas/soil-detail.svg', 'public/atlas/sand-detail.svg', 'public/atlas/gravel-detail.svg', 'public/atlas/garden-border.svg'];
 const sourceSha = git('rev-parse', 'HEAD');
 const dirty = git('status', '--porcelain=v1', '--untracked-files=all');
 if (dirty) throw new Error('Capture requires a clean checkout: ' + dirty);
@@ -73,7 +73,7 @@ async function capture(browser, width, state) {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });
   page.on('requestfailed', request => errors.push(`request: ${request.url()} ${request.failure()?.errorText ?? ''}`));
-  await page.goto(`${baseURL}/`);
+  await page.goto(`${baseURL}/proekt/`);
   if (state === 'error') await field(page, 'plot-field', 'length').fill('bad');
   if (state === 'result' || state === 'result-bom' || state === 'editing' || state === 'result-plan') await fillResultScenario(page);
   if (state === 'result-plan') await page.locator('[data-action="scene-view"][data-target="plan"]').click();
@@ -115,7 +115,7 @@ for (const width of widths) {
 // A 195px CSS viewport emulates the layout viewport of a 390px device at 200% browser zoom.
 // It is intentionally reported as an emulation, not as a physical-device observation.
 const zoomPage = await browser.newPage({ viewport: { width: 195, height: 844 }, deviceScaleFactor: 1 });
-await zoomPage.goto(`${baseURL}/`);
+await zoomPage.goto(`${baseURL}/proekt/`);
 const zoomOverflow = await zoomPage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 const zoomFile = 'initial-195-zoom-emulation.png';
 await zoomPage.screenshot({ path: path.join(evidenceDir, zoomFile), fullPage: true, animations: 'disabled' });
