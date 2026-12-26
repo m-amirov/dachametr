@@ -2,6 +2,8 @@ import { calculateQuick, EMPTY_QUICK_INPUT, type NumericField, type QuickInput, 
 import type { Material } from '../domain/plot.ts';
 import { Exact } from '../domain/exact.ts';
 import { formatRuNumber } from '../ui/format.ts';
+import { createGoalTracker } from './analytics-core.ts';
+import { analyticsGoal } from './analytics.ts';
 
 const numericFields: readonly NumericField[] = ['length', 'width', 'area', 'thickness', 'reserve', 'packageL', 'density'];
 const labels: Record<Material, string> = { soil: 'Грунт', sand: 'Песок', gravel: 'Щебень' };
@@ -81,6 +83,7 @@ function mount(): void {
   const storageStatus = element('storage-status');
   const copyStatus = element('copy-status');
   const touched = new Set<NumericField>();
+  const goals = createGoalTracker(analyticsGoal);
   let submitted = false;
   let value: QuickValue | null = null;
   let lastAnnounced = '';
@@ -142,6 +145,7 @@ function mount(): void {
       const announcement = `Нужно ${formatLitres(value.requiredL,material)}`;
       if (announcement !== lastAnnounced) { text('result-announcement', announcement); lastAnnounced = announcement; }
     }
+    goals.render(result.ok);
     if (options.persist) save(next);
   }
   try {const stored = parseStored(sessionStorage.getItem(storageKey)); if (stored) {apply(stored); storageStatus.textContent = 'Черновик восстановлен из текущей вкладки.';}} catch { /* local-only calculator still works */ }
@@ -149,25 +153,28 @@ function mount(): void {
   form.addEventListener('submit', event => {event.preventDefault();submitted=true;render({focusError:true,persist:true});});
   form.addEventListener('input', event => {
     if (event.target instanceof HTMLInputElement && numericFields.includes(event.target.name as NumericField)) {
+      if (event.isTrusted && ['length','width','area','thickness'].includes(event.target.name)) goals.edit();
       touched.add(event.target.name as NumericField); render({persist:true});
     }
   });
   form.addEventListener('change', event => {
-    if (event.target === modeArea || event.target === modeRectangle || event.target === unit) render({persist:true});
+    if (event.target === modeArea || event.target === modeRectangle || event.target === unit) {
+      if(event.isTrusted && event.target === unit) goals.edit(); render({persist:true});
+    }
   });
   form.addEventListener('focusout', event => {
     if (event.target instanceof HTMLInputElement && numericFields.includes(event.target.name as NumericField) && event.target.value.trim() !== '') { touched.add(event.target.name as NumericField); render(); }
   });
   calculate.addEventListener('click',()=> {submitted=true;render({focusError:true,persist:true});});
-  example.addEventListener('click',()=> {apply(examples[material]);submitted=false;touched.clear();advanced.open = material !== 'soil';render({persist:true});});
-  reset.addEventListener('click',()=> {apply({...EMPTY_QUICK_INPUT});submitted=false;touched.clear();advanced.open=false;
+  example.addEventListener('click',()=> {goals.example();apply(examples[material]);submitted=false;touched.clear();advanced.open = material !== 'soil';render({persist:true});});
+  reset.addEventListener('click',()=> {goals.reset();apply({...EMPTY_QUICK_INPUT});submitted=false;touched.clear();advanced.open=false;
     try {sessionStorage.removeItem(storageKey);} catch { /* still reset on screen */ } storageStatus.textContent='Черновик сброшен. Расчёт локальный.';render();inputValue(form,'length').focus();});
   copy.addEventListener('click', () => {
     if (!value) return;
     const payload = summary(material,value);
     try {
       if (!navigator.clipboard?.writeText) {copyStatus.textContent='Буфер обмена недоступен. Выделите текст результата и скопируйте вручную.';return;}
-      void navigator.clipboard.writeText(payload).then(()=>{copyStatus.textContent='Скопировано.';},()=>{copyStatus.textContent='Не удалось скопировать. Проверьте разрешение браузера.';});
+      void navigator.clipboard.writeText(payload).then(()=>{goals.copy();copyStatus.textContent='Скопировано.';},()=>{copyStatus.textContent='Не удалось скопировать. Проверьте разрешение браузера.';});
     } catch {copyStatus.textContent='Не удалось скопировать. Скопируйте результат вручную.';}
   });
   render();

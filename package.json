@@ -18,7 +18,7 @@
     "capture:evidence": "node scripts/capture-ui-evidence.mjs",
     "verify:domain": "npm run typecheck && npm run test:domain",
     "verify": "npm test && npm run build",
-    "test:mvp": "node --experimental-strip-types --test tests/mvp-quick.test.mjs",
+    "test:mvp": "node --experimental-strip-types --test tests/mvp-quick.test.mjs tests/mvp-analytics.test.mjs",
     "generate:mvp": "node scripts/render-mvp-pages.mjs",
     "check:mvp-pages": "node scripts/render-mvp-pages.mjs --check",
     "build:release": "vite build --mode mvp-release",
