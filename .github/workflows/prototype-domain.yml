@@ -1,0 +1,92 @@
+name: MVP and local prototype verification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: dachametr-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  domain:
+    name: Fast checks (all changes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact HEAD
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Node 22.16.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: TypeScript, unit tests and static release tests
+        run: npm run verify:mvp
+  ui:
+    name: Full browser and visual checks (release gate)
+    if: github.event_name == 'push' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact HEAD
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Node 22.16.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install browser engines for release checks
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: TypeScript, UI tests and static builds
+        run: npm run verify:mvp
+      - name: Critical browser and WCAG automated checks
+        run: npm run test:browser
+      - name: Cross-engine critical flows against static release output
+        run: npm run test:browser:cross
+      - name: Capture source-bound legacy UI screenshots
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/dachametr-vite.log" 2>&1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:4173/proekt/; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null http://127.0.0.1:4173/proekt/
+          EVIDENCE_DIR="$RUNNER_TEMP/dachametr-ui-evidence" npm run capture:evidence
+      - name: Capture source-bound release UI and verify static HTTP
+        run: |
+          python3 -m http.server 4186 --bind 127.0.0.1 --directory dist-release > "$RUNNER_TEMP/dachametr-release.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:4186/; then break; fi
+            sleep 1
+          done
+          for url in / /kalkulyator-grunta/ /kalkulyator-shchebnya/ /kalkulyator-peska/ /sitemap.xml /robots.txt; do
+            curl --fail --silent --output /dev/null "http://127.0.0.1:4186$url"
+          done
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4186/nonexistent-mvp-route)" = '404'
+          MVP_EVIDENCE_DIR="$RUNNER_TEMP/dachametr-mvp-evidence" npm run capture:mvp-evidence
+      - name: Upload live screenshots and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dachametr-live-ui-evidence
+          path: |
+            ${{ runner.temp }}/dachametr-ui-evidence
+            ${{ runner.temp }}/dachametr-mvp-evidence
+          retention-days: 30
+          if-no-files-found: warn
