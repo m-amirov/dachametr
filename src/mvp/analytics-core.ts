@@ -1,12 +1,16 @@
 export type CalcGoal = 'calc_start' | 'calc_success' | 'calc_copy';
 const STAGING_ORIGIN = 'https://staging.dachametr.online';
 const STAGING_COUNTER = 115800744;
+const PRODUCTION_ORIGIN = 'https://dachametr.ru';
+const PRODUCTION_COUNTER = 115804985;
 const ROUTES = new Set(['/', '/index.html', '/kalkulyator-grunta/', '/kalkulyator-peska/', '/kalkulyator-shchebnya/', '/o-proekte/', '/politika-konfidencialnosti/', '/404.html']);
 export function counterFor(url: URL): number | null {
-  // Production remains disabled until its own verified counter and launch authorization.
-  if (url.origin !== STAGING_ORIGIN || url.username || url.password || url.search ||
+  // Both independent counters are restricted to their exact HTTPS origin.
+  if (url.username || url.password || url.search ||
       !['', '#main', '#result'].includes(url.hash) || !ROUTES.has(url.pathname)) return null;
-  return STAGING_COUNTER;
+  if (url.origin === STAGING_ORIGIN) return STAGING_COUNTER;
+  if (url.origin === PRODUCTION_ORIGIN) return PRODUCTION_COUNTER;
+  return null;
 }
 export function cleanReferrer(raw: string): string {
   try {

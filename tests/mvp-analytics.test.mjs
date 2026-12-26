@@ -5,7 +5,12 @@ import { counterFor, cleanReferrer, createGoalTracker } from '../src/mvp/analyti
 test('only clean staging HTTPS MVP routes can load the test tag',()=>{
   const base='https://staging.dachametr.online';
   for(const path of ['/','/kalkulyator-grunta/','/kalkulyator-peska/','/kalkulyator-shchebnya/','/o-proekte/','/politika-konfidencialnosti/','/404.html','#main','/kalkulyator-grunta/#result']) assert.equal(counterFor(new URL(base+path)),115800744,path);
-  for(const url of ['http://staging.dachametr.online/','https://dachametr.ru/','https://www.staging.dachametr.online/','https://staging.dachametr.online.evil.test/','http://localhost:4173/','https://staging.dachametr.online/proekt/','https://staging.dachametr.online/#dm=PRIVATE_TOKEN','https://staging.dachametr.online/?q=PRIVATE_TOKEN','https://staging.dachametr.online/#%64%6d%3DPRIVATE_TOKEN']) assert.equal(counterFor(new URL(url)),null,url);
+  for(const url of ['http://staging.dachametr.online/','https://www.staging.dachametr.online/','https://staging.dachametr.online.evil.test/','http://localhost:4173/','https://staging.dachametr.online/proekt/','https://staging.dachametr.online/#dm=PRIVATE_TOKEN','https://staging.dachametr.online/?q=PRIVATE_TOKEN','https://staging.dachametr.online/#%64%6d%3DPRIVATE_TOKEN']) assert.equal(counterFor(new URL(url)),null,url);
+});
+test('production uses its distinct counter and fails closed on aliases, unsafe paths and private URL data',()=>{
+ const base='https://dachametr.ru';
+ for(const path of ['/','/index.html','/kalkulyator-grunta/','/kalkulyator-peska/','/kalkulyator-shchebnya/','/o-proekte/','/politika-konfidencialnosti/','/404.html','#main','/kalkulyator-grunta/#result']) assert.equal(counterFor(new URL(base+path)),115804985,path);
+ for(const url of ['http://dachametr.ru/','https://www.dachametr.ru/','https://dachametr.ru.xsph.ru/','https://dachametr.ru.evil.test/','https://dachametr.ru/proekt/','https://dachametr.ru/#dm=PRIVATE_TOKEN','https://dachametr.ru/?q=PRIVATE_TOKEN','https://dachametr.ru/#%64%6d%3DPRIVATE_TOKEN','https://user:pass@dachametr.ru/']) assert.equal(counterFor(new URL(url)),null,url);
 });
 test('referrer retains origin only and rejects malformed/unsafe URLs',()=>{
   assert.equal(cleanReferrer('https://yandex.ru/search/?text=private#token'),'https://yandex.ru/');

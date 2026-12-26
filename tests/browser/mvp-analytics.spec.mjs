@@ -4,11 +4,11 @@ import { resolve, extname } from 'node:path';
 const HOST='https://staging.dachametr.online';
 const route=HOST+'/kalkulyator-grunta/';
 const calls=page=>page.evaluate(()=>window.__metricaTestCalls || []);
-async function fixture(page) {
+async function fixture(page, host=HOST) {
  const external=[];
  await page.route('**/*',async r=>{
   const u=new URL(r.request().url());
-  if(u.origin===HOST) {
+  if(u.origin===host) {
    const relative=u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname;
    const extension=extname(relative); const contentType=({'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml'})[extension];
    if(!contentType){await r.abort();return;}
@@ -52,4 +52,13 @@ test('private fragment and query canaries fail closed with opted-in storage and 
   await page.goto(route+path);await page.getByRole('button',{name:'Подставить пример'}).click();await expect(page.locator('#result-primary')).toHaveText('600 л');
  }
  expect(external).toEqual([]);
+});
+
+test('production opt-in stays separate from staging and no private URL can load the tag',async({page})=>{
+ const host='https://dachametr.ru', target=host+'/kalkulyator-grunta/';
+ const external=await fixture(page,host);await page.goto(target);
+ await expect(page.getByRole('button',{name:'Разрешить аналитику'})).toBeVisible();expect(external).toEqual([]);
+ await page.getByRole('button',{name:'Разрешить аналитику'}).click();await expect.poll(async()=> (await calls(page)).map(x=>x[1])).toContain('hit');
+ expect((await calls(page)).every(x=>x[0]===115804985)).toBe(true);expect(external).toEqual(['https://mc.yandex.ru/metrika/tag.js?id=115804985']);
+ await page.goto(target+'#dm=SECRET_CANARY');await page.getByRole('button',{name:'Подставить пример'}).click();await expect(page.locator('#result-primary')).toHaveText('600 л');expect(external).toHaveLength(1);
 });
